@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Large datasets — download instructions in README
+data/marketing_ab_testing.csv
