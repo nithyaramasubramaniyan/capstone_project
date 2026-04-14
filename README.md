@@ -265,10 +265,13 @@ You don't need to understand machine learning to use these results. Here is what
 ### For Product and Marketing Teams
 > After the first few days of an A/B experiment, the model can estimate how likely each user in the experiment is to convert. If the share of high-probability converters is heavily skewed toward one group early on, that is a leading signal about where the experiment is heading — days before your statistical threshold is reached. You can act on this signal to make earlier go/no-go decisions.
 
-### What Would Make This Even Better
-1. More data for the defect model — 498 modules is a small sample; adding more projects would improve reliability
-2. Richer user signals for the A/B model — session history, device type, and prior behavior would sharpen conversion predictions
-3. A live scoring pipeline — running the model nightly so scores are always current, without any manual steps
+### Next Steps and Recommendations
+
+1. **Expand the defect dataset** — 498 modules is a small sample. Combining CM1 with other NASA PROMISE datasets (JM1, KC1, PC1) would improve model generalizability and reliability
+2. **Enrich the A/B feature set** — adding session history, device type, geography, and prior behavioral signals would meaningfully sharpen conversion predictions beyond the 8 features currently available
+3. **Build a live scoring pipeline** — automate model inference so risk scores are computed and surfaced nightly, without manual steps, integrated directly into code review and experiment dashboards
+4. **Calibrate decision thresholds** — work with engineering and product stakeholders to set precision/recall trade-offs appropriate for each use case (e.g., how many false alarms are acceptable to avoid missing one real defect)
+5. **Validate with a controlled experiment** — run a prospective study: direct code review to model-flagged modules and measure whether post-release defect rates actually decrease compared to a control group
 
 ---
 
