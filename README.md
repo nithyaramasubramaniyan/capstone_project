@@ -1,12 +1,12 @@
 # Predicting Release Risk and Experiment Outcomes Using Early Signals
 
-**Author:** Nith  
+**Author:** Nithya Priya Ramasubramaniyan  
 **Program:** UC Berkeley Professional Certificate in Machine Learning and Artificial Intelligence  
 **Capstone Project — Assignments 20.1 & 24.1**
 
 **Notebooks:**
 - [Assignment 20.1 — EDA & Baseline Model](notebooks/1_EDA_and_Baseline.ipynb)
-- [Assignment 24.1 — Full Modeling & Final Report](notebooks/2_Modeling_Final.ipynb) *(in progress)*
+- [Assignment 24.1 — Full Modeling & Final Report](notebooks/2_Modeling_Final.ipynb)
 
 ---
 
