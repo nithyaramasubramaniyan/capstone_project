@@ -179,6 +179,99 @@ Both baselines validate the core hypothesis: **early signals do carry predictive
 
 ---
 
+---
+
+## Final Modeling Results (Assignment 24.1)
+
+### Approach
+
+Three models were compared for each dataset using 5-fold stratified cross-validation and GridSearchCV hyperparameter tuning:
+
+1. **Logistic Regression (Baseline)** — untuned, `class_weight='balanced'`
+2. **Logistic Regression (Tuned)** — GridSearchCV over regularization strength `C` and penalty type (`l1`/`l2`)
+3. **Random Forest (Tuned)** — GridSearchCV over tree depth, number of estimators, and leaf size
+
+---
+
+### CM1: Software Defect Prediction — Full Results
+
+| Model | ROC-AUC (Test) | ROC-AUC (CV) | CV Std | Recall | F1 |
+|-------|---------------|-------------|--------|--------|----|
+| LR Baseline | 0.682 | 0.816 | ±0.075 | 0.50 | 0.256 |
+| LR Tuned (`C=0.1, l2`) | 0.681 | **0.827** | ±0.082 | 0.50 | 0.270 |
+| Random Forest (`depth=5, n=300`) | 0.656 | 0.780 | ±0.085 | 0.50 | **0.323** |
+
+![CM1 Model Comparison](images/cm1_model_comparison.png)
+
+**Key finding:** On the small CM1 dataset (498 rows), all three models achieve the same recall (0.50) for the defective class. The tuned Logistic Regression achieves the best cross-validated AUC (0.827), while the Random Forest produces the best F1 (0.323) — meaning it is better at balancing precision and recall when flagging risky modules. The small dataset limits generalizability, but the signal is consistent.
+
+---
+
+### A/B Testing: Conversion Prediction — Full Results
+
+| Model | ROC-AUC (Test) | ROC-AUC (CV) | CV Std | Recall | F1 |
+|-------|---------------|-------------|--------|--------|----|
+| LR Baseline | 0.860 | 0.857 | ±0.003 | 0.815 | 0.152 |
+| LR Tuned (`C=100, l1`) | 0.860 | 0.857 | ±0.003 | 0.815 | 0.152 |
+| Random Forest (`depth=5, n=200`) | **0.861** | **0.858** | ±0.004 | 0.805 | **0.161** |
+
+![A/B Model Comparison](images/ab_model_comparison.png)
+
+**Key finding:** All three models converge to near-identical performance on the A/B dataset — a result of the limited feature set (8 features). The Random Forest edges ahead on both test AUC (0.861) and F1 (0.161). The extremely tight CV standard deviation (±0.003–0.004) confirms stable, reliable learning across folds.
+
+---
+
+### Final Performance Heatmap
+
+![Final Results Heatmap](images/final_results_heatmap.png)
+
+---
+
+### SHAP Analysis — What Actually Drives the Predictions
+
+#### CM1: Software Defect Risk Drivers
+
+![CM1 SHAP Global](images/cm1_shap_global.png)
+
+The SHAP beeswarm reveals which complexity metrics most consistently push predictions toward "defective":
+
+![CM1 SHAP Beeswarm](images/cm1_shap_beeswarm.png)
+
+For an individual high-risk module, the waterfall chart shows the exact decision trail:
+
+![CM1 SHAP Waterfall](images/cm1_shap_waterfall.png)
+
+**Plain-language finding:** Modules with high cyclomatic complexity, high branch counts, and poor comment density are consistently the highest-risk. These three signals alone account for the majority of the model's risk assignments — meaning a pre-release checklist targeting just these metrics would capture most of the predictive value without any ML infrastructure.
+
+#### A/B Testing: Conversion Drivers
+
+![A/B SHAP Global](images/ab_shap_global.png)
+
+![A/B SHAP Beeswarm](images/ab_shap_beeswarm.png)
+
+![A/B SHAP Waterfall](images/ab_shap_waterfall.png)
+
+**Plain-language finding:** Ad group assignment and total ad exposure are the two strongest drivers of conversion probability — as expected. But the SHAP analysis surfaces a subtler insight: *timing matters as much as volume*. The hour of peak exposure and day of week each contribute meaningful SHAP values independent of the ad count. Users exposed during evening hours on weekdays convert at a higher rate than those exposed at the same volume during other times.
+
+---
+
+## What This Means — For a Non-Technical Reader
+
+You don't need to understand machine learning to use these results. Here is what the analysis found, in plain terms:
+
+### For Engineering Teams
+> Before any code ships, every module in your codebase can be assigned a defect-risk score based purely on its complexity — how many decision branches it has, how long it is, and how well-commented it is. You do not need to read every line of code. You focus review time on the top 10% highest-risk modules. The model tells you where to look.
+
+### For Product and Marketing Teams
+> After the first few days of an A/B experiment, the model can estimate how likely each user in the experiment is to convert. If the share of high-probability converters is heavily skewed toward one group early on, that is a leading signal about where the experiment is heading — days before your statistical threshold is reached. You can act on this signal to make earlier go/no-go decisions.
+
+### What Would Make This Even Better
+1. More data for the defect model — 498 modules is a small sample; adding more projects would improve reliability
+2. Richer user signals for the A/B model — session history, device type, and prior behavior would sharpen conversion predictions
+3. A live scoring pipeline — running the model nightly so scores are always current, without any manual steps
+
+---
+
 ## Project Organization
 
 ```
@@ -187,22 +280,12 @@ capstone_project/
 ├── data/
 │   ├── cm1.csv                        ← NASA CM1 software defect dataset
 │   └── marketing_ab_testing.csv       ← Kaggle A/B testing dataset
-├── images/                            ← All charts and visualizations
+├── images/                            ← All charts and visualizations (19 total)
 └── notebooks/
     ├── 1_EDA_and_Baseline.ipynb       ← Assignment 20.1: EDA + baseline model
-    └── 2_Modeling_Final.ipynb         ← Assignment 24.1: Full models + SHAP (coming)
+    └── 2_Modeling_Final.ipynb         ← Assignment 24.1: Full models + SHAP
 ```
 
 ### Notebooks
 - **[1_EDA_and_Baseline.ipynb](notebooks/1_EDA_and_Baseline.ipynb)** — Full EDA, data cleaning, feature engineering, and Logistic Regression baseline for both datasets (Assignment 20.1)
-- **[2_Modeling_Final.ipynb](notebooks/2_Modeling_Final.ipynb)** — Tuned Logistic Regression, Random Forest, GridSearchCV, SHAP analysis, and final business recommendations (Assignment 24.1 — in progress)
-
----
-
-## Next Steps (Module 24)
-
-1. **Random Forest Classifier** — capture non-linear relationships between features and outcomes that Logistic Regression misses
-2. **GridSearchCV hyperparameter tuning** — systematically optimize both models across key parameters
-3. **SHAP (SHapley Additive Explanations)** — identify the specific features driving each prediction, translating model outputs into plain-language risk factors
-4. **Model comparison** — side-by-side evaluation of all models on ROC-AUC, F1, Precision, and Recall
-5. **Business translation** — convert probability scores into actionable risk tiers (e.g., High / Medium / Low defect risk per module)
+- **[2_Modeling_Final.ipynb](notebooks/2_Modeling_Final.ipynb)** — Tuned Logistic Regression, Random Forest with GridSearchCV, SHAP global and local analysis, and final business recommendations (Assignment 24.1)
