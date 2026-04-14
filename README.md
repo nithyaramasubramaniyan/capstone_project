@@ -60,7 +60,7 @@ The motivation is directly informed by real-world experimentation environments a
 | NASA CM1 Software Defects | [NASA PROMISE Repository](https://github.com/ApoorvaKrisna/NASA-promise-dataset-repository/blob/main/cm1.csv) | 498 | 21 complexity metrics | `defects` (True/False) |
 | Marketing A/B Testing | [Kaggle — Favio Vázquez](https://www.kaggle.com/datasets/faviovaz/marketing-ab-testing) | 588,101 | 5 experiment signals | `converted` (True/False) |
 
-> **Note on data files:** `cm1.csv` is included in this repository. `marketing_ab_testing.csv` is not tracked due to file size (21MB) — download it from the Kaggle link above and place it in the `data/` folder before running the notebooks.
+> **Data files:** Both datasets are included in the `data/` folder. Clone the repo and run the notebooks directly — no separate downloads needed.
 
 ### Dataset 1: NASA CM1
 The CM1 dataset contains static code metrics — Halstead complexity measures and McCabe cyclomatic complexity — computed from a real NASA spacecraft instrument software project. Each row is a software module (function). All metrics are computed *before* testing or deployment, making this a genuine early-signal prediction task.
